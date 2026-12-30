@@ -49,6 +49,7 @@ jobs:
           chmod +x gradlew
           ./gradlew make makePluginsJson
           ./gradlew ensureJarCompatibility
+          sed -i 's#https://raw.githubusercontent.com/ATOfficial101/MastibaazCloudStream/builds/#https://cdn.jsdelivr.net/gh/ATOfficial101/MastibaazCloudStream@builds/#g' build/plugins.json
           cp Mastibaaz/build/*.cs3 ../builds/
           cp build/plugins.json ../builds/
 
