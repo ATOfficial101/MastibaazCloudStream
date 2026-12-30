@@ -20,7 +20,7 @@ class MastibaazProvider : MainAPI() {
 
     // Metadata-only listing; no stream, iframe, or download URL extraction.
     override val mainPage = mainPageOf(
-        "Latest" to mainUrl
+        mainUrl to "Latest"
     )
 
     override suspend fun getMainPage(
