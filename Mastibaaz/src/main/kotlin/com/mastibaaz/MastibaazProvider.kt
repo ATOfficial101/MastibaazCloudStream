@@ -22,12 +22,12 @@ class MastibaazProvider : MainAPI() {
 
     // Metadata-only catalog categories; no playback-source extraction.
     override val mainPage = mainPageOf(
-        mainUrl to "Latest",
+        "${mainUrl}movies/" to "Latest",
         "${mainUrl}category/movie/hollywood/" to "Hollywood",
         "${mainUrl}category/movie/" to "Movies",
         "${mainUrl}category/movie/south-indian/" to "Tollywood",
         "${mainUrl}category/movie/indian-movies/" to "Bollywood",
-        "${mainUrl}punjabi/" to "Punjabi",
+        "${mainUrl}category/movie/punjabi/" to "Punjabi",
         "${mainUrl}category/wwe/" to "WWE",
         "${mainUrl}web-series/" to "Web Series"
     )
