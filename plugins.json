@@ -16,7 +16,7 @@
         "version": 1,
         "internalName": "Mastibaaz",
         "description": "Mastibaaz metadata browser provider (development build)",
-        "url": "https://raw.githubusercontent.com/ATOfficial101/MastibaazCloudStream/builds/Mastibaaz.cs3",
+        "url": "https://cdn.jsdelivr.net/gh/ATOfficial101/MastibaazCloudStream@builds/Mastibaaz.cs3",
         "name": "Mastibaaz"
     }
 ]
