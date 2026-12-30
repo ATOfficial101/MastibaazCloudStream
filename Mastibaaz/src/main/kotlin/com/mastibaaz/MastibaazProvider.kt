@@ -20,25 +20,37 @@ class MastibaazProvider : MainAPI() {
     override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries)
     override val hasMainPage = true
 
-    // Metadata-only listing; no stream, iframe, or download URL extraction.
+    // Metadata-only catalog categories; no playback-source extraction.
     override val mainPage = mainPageOf(
-        mainUrl to "Latest"
+        mainUrl to "Latest",
+        "${mainUrl}category/movie/hollywood/" to "Hollywood",
+        "${mainUrl}category/movie/" to "Movies",
+        "${mainUrl}category/movie/south-indian/" to "Tollywood",
+        "${mainUrl}category/movie/indian-movies/" to "Bollywood",
+        "${mainUrl}punjabi/" to "Punjabi",
+        "${mainUrl}category/wwe/" to "WWE",
+        "${mainUrl}web-series/" to "Web Series"
     )
 
     override suspend fun getMainPage(
         page: Int,
         request: MainPageRequest
     ): HomePageResponse? {
-        val pageUrl = if (page <= 1) mainUrl else "$mainUrl/page/$page/"
+        val baseUrl = request.data.ifBlank { mainUrl }
+        val pageUrl = if (page <= 1) baseUrl else
+            "${baseUrl.trimEnd('/')}/page/$page/"
         val document = app.get(pageUrl).document
         val results = parseCards(document.select("article, .post, .item"))
-        return newHomePageResponse(request.name, results, hasNext = results.isNotEmpty())
+        val hasNext = document.select(
+            "a.next, a[rel=next], .next.page-numbers"
+        ).isNotEmpty()
+        return newHomePageResponse(request.name, results, hasNext = hasNext)
     }
 
     override suspend fun search(query: String): List<SearchResponse>? {
         if (query.isBlank()) return emptyList()
         val encodedQuery = URLEncoder.encode(query.trim(), "UTF-8")
-        val document = app.get("$mainUrl?s=$encodedQuery").document
+        val document = app.get("${mainUrl}?s=$encodedQuery").document
         return parseCards(document.select("article, .post, .item"))
     }
 
@@ -61,11 +73,15 @@ class MastibaazProvider : MainAPI() {
             val poster = sequenceOf(
                 image?.attr("data-src"),
                 image?.attr("data-lazy-src"),
+                image?.attr("data-original"),
                 image?.attr("src")
             ).firstOrNull { !it.isNullOrBlank() }?.let { imageUrl ->
-                    if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) imageUrl
-                    else mainUrl.trimEnd('/') + "/" + imageUrl.trimStart('/')
+                when {
+                    imageUrl.startsWith("http://") || imageUrl.startsWith("https://") -> imageUrl
+                    imageUrl.startsWith("//") -> "https:$imageUrl"
+                    else -> mainUrl.trimEnd('/') + "/" + imageUrl.trimStart('/')
                 }
+            }
 
             val type = if (title.contains(
                     Regex("series|season|episode|S[0-9]{1,2}\\s*E[0-9]{1,2}", RegexOption.IGNORE_CASE)
