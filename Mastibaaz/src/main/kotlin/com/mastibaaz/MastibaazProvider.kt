@@ -40,7 +40,12 @@ class MastibaazProvider : MainAPI() {
         val pageUrl = if (page <= 1) baseUrl else
             "${baseUrl.trimEnd('/')}/page/$page/"
         val document = app.get(pageUrl).document
-        val results = parseCards(document.select("article, .post, .item"))
+        val cardElements = document.select("article, .post, .item, .post-item, .movie-item, .movie-card, .post-box")
+        // Some category templates put the clickable title inside heading tags
+        // rather than the standard article/post wrappers.
+        val headingCards = document.select("h2, h3, h4, .entry-title, .post-title")
+            .mapNotNull { it.parent() }
+        val results = parseCards(cardElements + headingCards)
         val hasNext = document.select(
             "a.next, a[rel=next], .next.page-numbers"
         ).isNotEmpty()
