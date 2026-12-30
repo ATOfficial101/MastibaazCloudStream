@@ -5,6 +5,7 @@ import com.lagradost.cloudstream3.MainAPI
 import com.lagradost.cloudstream3.MainPageRequest
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvType
+import com.lagradost.cloudstream3.mainPage
 import com.lagradost.cloudstream3.mainPageOf
 import com.lagradost.cloudstream3.newHomePageResponse
 import com.lagradost.cloudstream3.newMovieSearchResponse
@@ -28,16 +29,8 @@ class MastibaazProvider : MainAPI() {
         request: MainPageRequest
     ): HomePageResponse? {
         val pageUrl = if (page <= 1) mainUrl else "$mainUrl/page/$page/"
-        val document = app.get(pageUrl).document
-        val results = parseCards(document.select("article, .post, .item"))
-        return newHomePageResponse(request.name, results, hasNext = results.isNotEmpty())
-    }
-
-    override suspend fun search(query: String): List<SearchResponse>? {
-        if (query.isBlank()) return emptyList()
-        val document = app.get(
-            "$mainUrl? s=${query.trim().replace(" ", "+")}".replace("? s=", "?s=")
-        ).document
+        val encodedQuery = java.net.URLEncoder.encode(query.trim(), "UTF-8")
+        val document = app.get("$mainUrl?s=$encodedQuery").document
         return parseCards(document.select("article, .post, .item"))
     }
 
