@@ -5,7 +5,6 @@ import com.lagradost.cloudstream3.MainAPI
 import com.lagradost.cloudstream3.MainPageRequest
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvType
-import com.lagradost.cloudstream3.mainPage
 import com.lagradost.cloudstream3.mainPageOf
 import com.lagradost.cloudstream3.newHomePageResponse
 import com.lagradost.cloudstream3.newMovieSearchResponse
@@ -21,7 +20,7 @@ class MastibaazProvider : MainAPI() {
 
     // Metadata-only listing; no stream, iframe, or download URL extraction.
     override val mainPage = mainPageOf(
-        mainPageOf("Latest" to mainUrl)
+        "Latest" to mainUrl
     )
 
     override suspend fun getMainPage(
