@@ -5,6 +5,7 @@ import com.lagradost.cloudstream3.MainAPI
 import com.lagradost.cloudstream3.MainPageRequest
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvType
+import com.lagradost.cloudstream3.app
 import com.lagradost.cloudstream3.mainPageOf
 import com.lagradost.cloudstream3.newHomePageResponse
 import com.lagradost.cloudstream3.newMovieSearchResponse
@@ -61,7 +62,10 @@ class MastibaazProvider : MainAPI() {
                 image?.attr("data-src"),
                 image?.attr("data-lazy-src"),
                 image?.attr("src")
-            ).firstOrNull { !it.isNullOrBlank() }?.let { fixUrl(it) }
+            ).firstOrNull { !it.isNullOrBlank() }?.let { imageUrl ->
+                    if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) imageUrl
+                    else mainUrl.trimEnd('/') + "/" + imageUrl.trimStart('/')
+                }
 
             val type = if (title.contains(
                     Regex("series|season|episode|S[0-9]{1,2}\\s*E[0-9]{1,2}", RegexOption.IGNORE_CASE)
