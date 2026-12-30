@@ -5,6 +5,10 @@ on:
     branches: [master, main]
   workflow_dispatch:
 
+concurrency:
+  group: mastibaaz-build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -23,8 +27,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Create Gradle wrapper
+        run: gradle wrapper --gradle-version 8.9
       - name: Build plugin
-        run: gradle :Mastibaaz:make
+        run: ./gradlew :Mastibaaz:make
       - name: Upload plugin artifact
         uses: actions/upload-artifact@v4
         with:
