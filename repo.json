@@ -1,8 +1,0 @@
-{
-  "name": "Mastibaaz CloudStream Repository",
-  "description": "Mastibaaz metadata catalog extension",
-  "manifestVersion": 1,
-  "pluginLists": [
-    "https://cdn.jsdelivr.net/gh/ATOfficial101/MastibaazCloudStream@builds/plugins.json"
-  ]
-}
