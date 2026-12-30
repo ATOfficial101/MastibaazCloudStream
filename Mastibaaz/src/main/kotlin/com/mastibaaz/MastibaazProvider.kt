@@ -9,8 +9,8 @@ import com.lagradost.cloudstream3.mainPage
 import com.lagradost.cloudstream3.mainPageOf
 import com.lagradost.cloudstream3.newHomePageResponse
 import com.lagradost.cloudstream3.newMovieSearchResponse
-import com.lagradost.cloudstream3.newSearchResponseList
 import org.jsoup.nodes.Element
+import java.net.URLEncoder
 
 class MastibaazProvider : MainAPI() {
     override var mainUrl = "https://mastibaaz.com/"
@@ -19,9 +19,9 @@ class MastibaazProvider : MainAPI() {
     override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries)
     override val hasMainPage = true
 
-    // Metadata-only homepage. No iframe, download-server, or playback URL parsing.
+    // Metadata-only listing; no stream, iframe, or download URL extraction.
     override val mainPage = mainPageOf(
-        mainPage(name = "Latest", url = mainUrl)
+        mainPageOf("Latest" to mainUrl)
     )
 
     override suspend fun getMainPage(
@@ -29,7 +29,14 @@ class MastibaazProvider : MainAPI() {
         request: MainPageRequest
     ): HomePageResponse? {
         val pageUrl = if (page <= 1) mainUrl else "$mainUrl/page/$page/"
-        val encodedQuery = java.net.URLEncoder.encode(query.trim(), "UTF-8")
+        val document = app.get(pageUrl).document
+        val results = parseCards(document.select("article, .post, .item"))
+        return newHomePageResponse(request.name, results, hasNext = results.isNotEmpty())
+    }
+
+    override suspend fun search(query: String): List<SearchResponse>? {
+        if (query.isBlank()) return emptyList()
+        val encodedQuery = URLEncoder.encode(query.trim(), "UTF-8")
         val document = app.get("$mainUrl?s=$encodedQuery").document
         return parseCards(document.select("article, .post, .item"))
     }
@@ -39,7 +46,7 @@ class MastibaazProvider : MainAPI() {
 
         elements.forEach { element ->
             val anchor = element.selectFirst("a[href]") ?: return@forEach
-            val href = anchor.attr("href").trim()
+            val href = anchor.absUrl("href").ifBlank { anchor.attr("href").trim() }
             if (href.isBlank() || !href.startsWith(mainUrl)) return@forEach
 
             val image = element.selectFirst("img")
@@ -61,10 +68,9 @@ class MastibaazProvider : MainAPI() {
                 )
             ) TvType.TvSeries else TvType.Movie
 
-            val result = newMovieSearchResponse(title, href, type) {
+            results[href] = newMovieSearchResponse(title, href, type) {
                 posterUrl = poster
             }
-            results[href] = result
         }
 
         return results.values.toList()
